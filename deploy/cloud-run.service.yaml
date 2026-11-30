@@ -1,0 +1,64 @@
+# Template only. Substitute uppercase markers after approval.
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: tapli-scaler-wispr-web
+spec:
+  template:
+    metadata:
+      annotations:
+        autoscaling.knative.dev/minScale: "0"
+        autoscaling.knative.dev/maxScale: "2"
+        run.googleapis.com/container-dependencies: '{"web":["api"]}'
+        run.googleapis.com/network-interfaces: '[{"network":"DEMO_VPC","subnetwork":"DEMO_SUBNET"}]'
+        run.googleapis.com/vpc-access-egress: private-ranges-only
+    spec:
+      serviceAccountName: DEMO_SERVICE_ACCOUNT
+      containerConcurrency: 30
+      timeoutSeconds: 45
+      containers:
+        - name: web
+          image: WEB_IMAGE_DIGEST
+          ports:
+            - containerPort: 8080
+          env:
+            - name: TAPLI_API_UPSTREAM
+              value: http://127.0.0.1:8081
+          resources:
+            limits:
+              cpu: "1"
+              memory: 256Mi
+        - name: api
+          image: API_IMAGE_DIGEST
+          env:
+            - name: PORT
+              value: "8081"
+            - name: NODE_ENV
+              value: production
+            - name: TAPLI_DEMO
+              value: "1"
+            - name: APP_URL
+              value: DEMO_HTTPS_ORIGIN
+            - name: ENABLE_MOCK_ROUTES
+              value: "true"
+            - name: DEMO_DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: tapli-scaler-wispr-demo-db-url
+                  key: "1"
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: tapli-scaler-wispr-demo-jwt
+                  key: "1"
+          resources:
+            limits:
+              cpu: "1"
+              memory: 512Mi
+          startupProbe:
+            httpGet:
+              path: /health
+              port: 8081
+            timeoutSeconds: 3
+            periodSeconds: 5
+            failureThreshold: 12

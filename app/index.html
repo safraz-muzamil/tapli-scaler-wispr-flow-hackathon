@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <link rel="preload" as="image" href="/video/tapli-intro-poster.jpg" fetchpriority="low" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="tapli" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="theme-color" content="#2547E8" />
+    <title>tapli: from first call to final payment, on WhatsApp</title>
+    <meta name="description" content="tapli is a voice-first back office for people who work with their hands: an AI receptionist rings back missed calls, you ask the app by voice in Hindi, Tamil or English, and prices and payments go over WhatsApp." />
+    <meta property="og:title" content="tapli: the back office you could never afford to hire" />
+    <meta property="og:description" content="Your missed call is somebody's lost job. tapli calls them back, then takes it from quotation to payment on WhatsApp." />
+    <meta property="og:type" content="website" />
+    <style>@keyframes splash-boot { from { transform: scaleX(0); } to { transform: scaleX(0.3); } } @keyframes splash-bar { from { transform: scaleX(0); } to { transform: scaleX(0.88); } } @keyframes phone-pop { 0% { transform: scale(0.55); opacity: 0; } 55% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); opacity: 1; } } @keyframes phone-ring { 0% { transform: scale(0.5); opacity: 0.45; } 100% { transform: scale(2.4); opacity: 0; } } @media (prefers-reduced-motion: reduce) { #boot * { animation: none !important; } }</style>
+  </head>
+  <body>
+    <div id="root"><div id="boot" style="display:none;position:fixed;inset:0;flex-direction:column;align-items:center;justify-content:center;background:#2547E8;z-index:100"><div style="position:relative;display:flex;align-items:center;justify-content:center"><span style="position:absolute;height:160px;width:160px;border-radius:9999px;background:rgba(255,255,255,.2);animation:phone-ring 1.4s ease-out .1s infinite both"></span><span style="position:absolute;height:160px;width:160px;border-radius:9999px;background:rgba(251,191,36,.3);animation:phone-ring 1.4s ease-out .4s infinite both"></span><span style="position:relative;display:flex;animation:phone-pop .7s cubic-bezier(.2,1.2,.3,1) both"><svg height="56" xmlns="http://www.w3.org/2000/svg" viewBox="-24 14 782.0 306"><title>tapli</title><g transform="translate(-56 -17)"><path d="M62 218A66 62 0 0 1 194 218Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="12" stroke-linejoin="round"/><circle cx="128" cy="92" r="28" fill="none" stroke="#FFFFFF" stroke-width="18"/></g><g transform="translate(142 0)"><path d="M100 56V170A38 38 0 0 0 138 208H160" fill="none" stroke="#FFFFFF" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/><path d="M56 112H144" fill="none" stroke="#FFFFFF" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/><circle cx="256.0" cy="160.0" r="48.0" fill="none" stroke="#FFFFFF" stroke-width="36"/><path d="M304.0 112.0V208.0" fill="none" stroke="#FFFFFF" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/><path d="M362.0 112.0V260.0" fill="none" stroke="#FFFFFF" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/><circle cx="410.0" cy="160.0" r="48.0" fill="none" stroke="#FFFFFF" stroke-width="36"/><path d="M516.0 56.0V208.0" fill="none" stroke="#FFFFFF" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/><path d="M574.0 112.0V208.0" fill="none" stroke="#FFFFFF" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/><circle cx="574.0" cy="67" r="21" fill="#FFFFFF"/></g></svg></span></div><span style="margin-top:40px;height:4px;width:128px;overflow:hidden;border-radius:9999px;background:rgba(255,255,255,.25)"><span style="display:block;height:100%;width:100%;transform-origin:left;border-radius:9999px;background:#fff;animation:splash-boot 1.2s ease-out both"></span></span></div>
+    <script type="module" src="/src/main.tsx"></script>
+    <!-- GoatCounter: privacy-friendly visit counts (no cookies). Customer quote/invoice links carry a secret token
+         (/q/<token>, /o/<token>), so those paths are reported as /q/:token and /o/:token and the secret never leaves the browser. -->
+    <script>
+      // First paint of a fresh visit to the landing page is already the blue tapli screen (React takes over from here).
+      try { var p = location.pathname; if ((p === '/' || p === '/welcome') && !sessionStorage.getItem('tapli.intro') && window.self === window.top) document.getElementById('boot').style.display = 'flex' } catch (e) {}
+        path: function (p) { return p.replace(/^\/(q|o)\/[^/?#]+/, '/$1/:token') }
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,97 @@
+@import './styles/brand.css';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Type scale: six sizes, the same on every screen and every device.
+   caption 12/16, body-sm 14/20, body 16/24, title 18/26, heading 22/30, display 28/36.
+   (Tailwind names: xs, sm, md, lg, xl, 2xl. The semantic names caption, body-sm, body, title, heading, display point at the same sizes.) */
+:root {
+  --fs-xs: 12px; --lh-xs: 16px; --fs-sm: 14px; --lh-sm: 20px; --fs-base: 14px; --lh-base: 20px; --fs-md: 16px; --lh-md: 24px;
+  --fs-lg: 18px; --lh-lg: 26px; --fs-xl: 22px; --lh-xl: 30px; --fs-2xl: 28px; --lh-2xl: 36px;
+}
+/* Hindi and Tamil need about 0.1 more line height (in px, on top of each size) so the marks above and below the letters do not touch. */
+:root:lang(hi), :root:lang(ta) {
+  --lh-xs: 18px; --lh-sm: 22px; --lh-base: 22px; --lh-md: 27px; --lh-lg: 29px; --lh-xl: 33px; --lh-2xl: 40px;
+}
+
+@layer base {
+  html { color-scheme: light; }
+  body { @apply bg-surface font-brand text-base text-navy-900 antialiased; }
+  * { @apply border-ink-200; }
+  button, a, input, select, textarea { transition-timing-function: var(--ease); }
+  :focus-visible { @apply outline-none ring-2 ring-blue-300 ring-offset-1; }
+}
+@layer utilities {
+  .scrollbar-none::-webkit-scrollbar { display: none; }
+  .scrollbar-none { scrollbar-width: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* ---- inside the app: make it feel like an app, not a web page ----
+   Written against body:has(.app-shell) so pop-ups (which are drawn outside the page) feel the same. */
+html:has(.app-shell) { overscroll-behavior-y: none; }
+body:has(.app-shell) { -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
+body:has(.app-shell) :is(button, a, [role='button'], [role='tab'], [role='switch'], [role='menuitem'], nav, summary, label) { -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+body:has(.app-shell) :is(input, textarea, select) { -webkit-user-select: text; user-select: text; }
+body:has(.app-shell) button:not(:disabled) { transition: scale 90ms ease-out, background-color 150ms, border-color 150ms; }
+body:has(.app-shell) button:not(:disabled):active { scale: 0.97; }
+/* iPhones zoom the page when a box under 16px is tapped. Keep boxes at 16px on phones so the screen never jumps. */
+@media (max-width: 639px) { input, textarea, select { font-size: 16px !important; } }
+@media (prefers-reduced-motion: reduce) { body:has(.app-shell) button:not(:disabled):active { scale: none; } }
+
+/* ---- landing page ---- */
+html.landing-scroll { scroll-behavior: smooth; }
+@keyframes landing-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+.landing-float { animation: landing-float 6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { html.landing-scroll { scroll-behavior: auto; } .landing-float { animation: none; } }
+.text-balance { text-wrap: balance; }
+
+/* Devanagari (Hindi) needs more room above and below the line than Latin text */
+html[lang='ta'] :is(h1, h2, h3, h4),
+html[lang='hi'] :is(h1, h2, h3, h4) { line-height: 1.4; }
+html[lang='ta'] body,
+html[lang='hi'] body { line-height: 1.6; }
+
+/* ---- phone preview: launching the app like a real phone ---- */
+@keyframes phone-launch { from { transform: scale(0.14); border-radius: 110px; opacity: 0.5; } to { transform: scale(1); border-radius: 0; opacity: 1; } }
+@keyframes phone-pop { 0% { transform: scale(0.55); opacity: 0; } 55% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes phone-ring { 0% { transform: scale(0.5); opacity: 0.45; } 100% { transform: scale(2.4); opacity: 0; } }
+@keyframes phone-press { 0%, 100% { transform: scale(1); } 50% { transform: scale(0.86); } }
+@keyframes splash-bar { from { transform: scaleX(0); } to { transform: scaleX(0.88); } }
+@keyframes phone-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes phone-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .phone-anim { animation: none !important; }
+}
+
+/* Hindi and Tamil have long words. Let them break instead of running out of a card or a button. */
+html[lang='hi'] :is(h1, h2, h3, h4, dt),
+html[lang='ta'] :is(h1, h2, h3, h4, dt) { overflow-wrap: anywhere; }
+
+/* Ask Tapli: the row the voice assistant opened. A soft Spark Amber ring and a light tint, gone after about 5 seconds (the page script removes the class). */
+.voice-highlight {
+  box-shadow: 0 0 0 3px #F59E0B, 0 6px 24px rgba(245, 158, 11, 0.25) !important;
+  background-color: #FEF9F0 !important;
+  animation: voice-highlight-in 400ms ease-out both;
+}
+@keyframes voice-highlight-in { from { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); background-color: #FFFFFF; } }
+@media (prefers-reduced-motion: reduce) { .voice-highlight { animation: none; background-color: inherit !important; } }
+
+/* The light glass card for a voice answer: frosted white, thin Spark Amber edge, Ink Navy text. Solid white where backdrop-filter is missing. */
+.voice-glass {
+  background: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-left: 4px solid #F59E0B;
+  border-radius: 20px;
+  box-shadow: 0 8px 32px rgba(11, 27, 77, 0.12);
+  color: #0B1B4D;
+  animation: voice-glass-in 200ms ease-out both;
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .voice-glass { background: rgba(255, 255, 255, 0.6); -webkit-backdrop-filter: blur(16px) saturate(150%); backdrop-filter: blur(16px) saturate(150%); }
+}
+@keyframes voice-glass-in { from { opacity: 0; transform: translateY(-8px); } }
+@media (prefers-reduced-motion: reduce) { .voice-glass { animation: none; } }

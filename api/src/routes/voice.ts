@@ -6,7 +6,7 @@ import { calls, leads, vendors } from '../db/schema'
 import { ApiError } from '../lib/errors'
 import { jsonBody } from '../lib/body'
 import type { AppEnv } from '../middleware/auth'
-import { isDemoEmail, ensureDemoCalls } from '../db/seed'
+import { DEMO_EMAIL, ensureDemoCalls } from '../db/seed'
 import { DAILY_LIMITS, isResult, normalizeSettings, outcomeOf, RETRIES, WAIT_MINUTES, type CallResult } from '../lib/voice-rules'
 import { settingsOf } from '../services/voice'
 import { upsertAiLead } from '../services/ai-leads'
@@ -55,7 +55,7 @@ export function voiceRoutes(db: DB) {
   // as a new customer (source ai_call) and one row in the call log.
   r.post('/voice/simulated', async (c) => {
     const vendor = await vendorOf(c)
-    if (!isDemoEmail(vendor.email)) throw new ApiError(403, 'Only the guest workspace can simulate a call', 'forbidden')
+    if (vendor.email !== DEMO_EMAIL) throw new ApiError(403, 'Only the guest workspace can simulate a call', 'forbidden')
     const b = await jsonBody(c)
     const made = await upsertAiLead(db, vendor, { conversationId: `sim-${randomUUID()}`, name: typeof b.name === 'string' ? b.name : null, phone: typeof b.phone === 'string' ? b.phone : null, service: typeof b.service === 'string' ? b.service : null, notes: typeof b.notes === 'string' ? b.notes : null })
     if (!made) throw new ApiError(400, 'Enter a valid 10-digit phone number', 'bad_request')
@@ -68,7 +68,7 @@ export function voiceRoutes(db: DB) {
   // GET /voice/stats: numbers and the call log for the guest workspace, the plan for everyone else.
   r.get('/voice/stats', async (c) => {
     const vendor = await vendorOf(c)
-    if (!isDemoEmail(vendor.email)) return c.json({ guest: false, plan: VOICE_PLAN })
+    if (vendor.email !== DEMO_EMAIL) return c.json({ guest: false, plan: VOICE_PLAN })
 
     await ensureDemoCalls(db, vendor.id)
     const cs = await db.select().from(calls).where(and(eq(calls.vendor_id, vendor.id), eq(calls.direction, 'outbound'), inArray(calls.status, ['completed', 'declined', 'failed', 'skipped']))).orderBy(desc(calls.created_at))

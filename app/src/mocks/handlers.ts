@@ -116,7 +116,7 @@ function route(method: string, path: string, fn: Route['fn'], status = 200) {
 // ---- Auth
 route('POST', '/auth/login', ({ body }) => {
   if (!body?.email || !body?.password) throw bad('Email and password are required')
-  const db = getDB(); db.vendor.is_guest = String(body.email).trim().toLowerCase() === 'shop@demo.invalid'
+  const db = getDB(); db.vendor.is_guest = String(body.email).trim().toLowerCase() === 'raju@rajuac.in'
   return { token: 'mock.jwt.token', vendor: db.vendor }
 })
 route('POST', '/auth/signup', ({ body }) => {
@@ -365,7 +365,7 @@ route('POST', '/orders/:id/payment-link', ({ params, body }) => {
   const amount = body?.amount ? Math.round(Number(body.amount)) : order.due
   if (amount <= 0) throw bad('Nothing is due on this order')
   const id = `plink_${newToken()}`
-  const url = `/checkout/pl/${id.slice(6)}`
+  const url = `https://pay.tapli.app/pl/${id.slice(6)}`
   const p: Payment = {
     id: uid(), order_id: raw.id, amount, method: 'pine_labs', status: 'pending', pine_link_id: id, pine_link_url: url,
     reference: null, notes: body?.description ?? null, date: nowISO(), created_at: nowISO(),
@@ -660,7 +660,7 @@ route('GET', '/public/quote/:token', ({ params }) => {
       total: q.total_amount, notes: q.notes, status: q.status,
     },
     client: { name: l.name, phone: l.phone },
-    payment_link_url: db.vendor.settings.pine_labs_enabled ? `/checkout/pl/${q.token}` : null,
+    payment_link_url: db.vendor.settings.pine_labs_enabled ? `https://pay.tapli.app/pl/${q.token}` : null,
   }
   return res
 })
@@ -682,7 +682,7 @@ route('GET', '/public/order/:token', ({ params }) => {
     client: { name: raw.client_name, phone: raw.client_phone },
     payments: payments.map((p) => ({ date: p.date, amount: p.amount, method: p.method, status: p.status })),
     balance_due: o.due,
-    payment_link_url: o.due > 0 ? pending?.pine_link_url ?? `/checkout/pl/${raw.token}` : null,
+    payment_link_url: o.due > 0 ? pending?.pine_link_url ?? `https://pay.tapli.app/pl/${raw.token}` : null,
   }
   return res
 })
@@ -701,7 +701,7 @@ route('POST', '/mock/public/quote/:token/accept', ({ params }) => {
     const id = `plink_${newToken()}`
     pending = {
       id: uid(), order_id: raw.id, amount: advance, method: 'pine_labs', status: 'pending', pine_link_id: id,
-      pine_link_url: `/checkout/pl/${id.slice(6)}`, reference: null, date: nowISO(), created_at: nowISO(),
+      pine_link_url: `https://pay.tapli.app/pl/${id.slice(6)}`, reference: null, date: nowISO(), created_at: nowISO(),
     }
     db.payments.push(pending)
   }

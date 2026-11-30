@@ -7,7 +7,7 @@ import { StatusBadge } from '@/components/shared/StatusBadge'
 import { MoneyDisplay } from '@/components/shared/MoneyDisplay'
 import { useLeadActions } from '@/hooks/useActions'
 import { useUI } from '@/hooks/useUI'
-import { formatPhone, formatPhonePretty } from '@/lib/formatPhone'
+import { formatPhone } from '@/lib/formatPhone'
 import { formatDate, timeAgo } from '@/lib/dates'
 import { sourceLabel } from '@/lib/constants'
 import type { Lead } from '@/types'
@@ -32,7 +32,7 @@ export function LeadCard({ lead }: { lead: Lead }) {
             <span className="truncate font-brand text-lg font-semibold text-navy-900">{lead.name}</span>
             <StatusBadge status={lead.status} />
           </span>
-          <span className="mt-1 block break-words text-md text-navy-800">{formatPhonePretty(lead.phone)} · {lead.service ?? t('leads.noWork')}</span>
+          <span className="mt-1 block break-words text-md text-navy-800">{formatPhone(lead.phone)} · {lead.service ?? t('leads.noWork')}</span>
           <span className="mt-0.5 block text-base text-muted">
             {t('leads.cameFrom', { source: sourceLabel(lead.source), time: timeAgo(lead.created_at) })}
             {lead.status === 'follow_up' && lead.follow_up_date && <span className="ml-2 font-medium text-amber-800">· {t('leads.callOn', { date: formatDate(lead.follow_up_date) })}</span>}

@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next'
 import { LandingNav } from '@/components/landing/LandingNav'
 import { Hero } from '@/components/landing/Hero'
 import { AskSection, Features, HowItWorks, Promises, WhatsAppSection } from '@/components/landing/Sections'
-import { FilmSection } from '@/components/landing/FilmSection'
 import { FinalCta, LandingFooter } from '@/components/landing/CtaFooter'
 import { SignInChoice } from '@/components/landing/SignInChoice'
 
@@ -26,7 +25,6 @@ export default function LandingPage() {
         <AskSection />
         <HowItWorks />
         <Features />
-        <FilmSection />
         <WhatsAppSection />
         <FinalCta />
       </main>

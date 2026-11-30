@@ -56,7 +56,7 @@ export function webhookRoutes(db: DB) {
   // ---------------------------------------------------------------------------------------------- Vobiz → ElevenLabs
   r.post('/vobiz', async (c) => {
     if (!config.vobizToken) throw new ApiError(503, 'Vobiz webhook token is not configured', 'not_configured')
-    const given = (c.req.header('authorization') ?? '').replace(/^Bearer\s+/i, '') || c.req.header('x-vobiz-token') || ''
+    const given = (c.req.header('authorization') ?? '').replace(/^Bearer\s+/i, '') || c.req.header('x-vobiz-token') || c.req.query('token') || ''
     if (!safeEqual(given, config.vobizToken)) throw new ApiError(401, 'Invalid token', 'unauthorized')
 
     // Vobiz may post JSON or form-encoded; field names are matched leniently (see pick()).

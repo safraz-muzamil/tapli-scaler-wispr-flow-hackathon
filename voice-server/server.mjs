@@ -13,8 +13,9 @@ const MAX_PER_IP_NOW = 6 // a shared wifi (a jury room, an office) is one addres
 const MAX_PER_IP_HOUR = 80
 const OUT_RATE = 24000
 
-if (!process.env.GEMINI_API_KEY) { console.error('GEMINI_API_KEY is not set'); process.exit(1) }
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY, httpOptions: { apiVersion: 'v1beta' } })
+const HAS_KEY = !!process.env.GEMINI_API_KEY
+if (!HAS_KEY) console.warn('GEMINI_API_KEY is not set: live voice is off. Add your own key to .env and restart.')
+const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY || 'no-key-set', httpOptions: { apiVersion: 'v1beta' } })
 
 // ---- language and style. The app tells us its language; the model follows it, and follows the person after that.
 const LANGS = {
@@ -200,12 +201,7 @@ export function checkLead(args = {}, callerPhone = '') {
 
 // ---- who may connect
 const perIp = new Map() // ip -> { now, times[] }
-const clientIp = (req) => req.socket.remoteAddress || 'unknown'
-setInterval(() => {
-  for (const [ip, record] of perIp) {
-    if (!record.now && record.times.every((time) => Date.now() - time >= 3_600_000)) perIp.delete(ip)
-  }
-}, 600_000).unref()
+const clientIp = (req) => (req.headers['x-forwarded-for']?.split(',')[0] || req.socket.remoteAddress || '').trim()
 function allowed(origin) {
   if (!ORIGINS.length) return !origin || /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)
   return ORIGINS.includes(String(origin || '').replace(/\/$/, ''))
@@ -217,31 +213,16 @@ const server = http.createServer((req, res) => {
 })
 const wss = new WebSocketServer({ noServer: true, maxPayload: 2_000_000 })
 
-server.on('upgrade', async (req, socket, head) => {
-  socket.on('error', () => socket.destroy())
+server.on('upgrade', (req, socket, head) => {
   if (!req.url?.startsWith('/ws') || !allowed(req.headers.origin)) { socket.write('HTTP/1.1 403 Forbidden\r\n\r\n'); socket.destroy(); return }
   const ip = clientIp(req)
   const rec = perIp.get(ip) ?? { now: 0, times: [] }
   rec.times = rec.times.filter((t) => Date.now() - t < 3_600_000)
   perIp.set(ip, rec)
-  const reject = () => { socket.write('HTTP/1.1 403 Forbidden\r\n\r\n'); socket.destroy() }
-  if (rec.now >= MAX_PER_IP_NOW || rec.times.length >= MAX_PER_IP_HOUR || wss.clients.size >= 12) { reject(); return }
-  rec.times.push(Date.now())
-  rec.now++
-  const authApi = process.env.VOICE_AUTH_API_URL
-  const protocols = String(req.headers['sec-websocket-protocol'] || '').split(',').map((p) => p.trim())
-  const token = protocols[1]
-  try {
-    if (!authApi || protocols[0] !== 'tapli' || !token) { reject(); return }
-    const response = await fetch(new URL('/api/auth/voice-access', authApi), {
-      headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(3000), redirect: 'error',
-    })
-    if (!response.ok) { reject(); return }
-    if (socket.destroyed || wss.clients.size >= 12) { reject(); return }
-  } catch { reject(); return }
-  finally { rec.now-- }
+  const tooMany = rec.now >= MAX_PER_IP_NOW || rec.times.length >= MAX_PER_IP_HOUR
   wss.handleUpgrade(req, socket, head, (ws) => {
-    rec.now++
+    if (tooMany) { ws.send(JSON.stringify({ type: 'error', message: 'busy' })); ws.close(1013); return }
+    rec.now++; rec.times.push(Date.now())
     ws.once('close', () => { rec.now = Math.max(0, rec.now - 1) })
     handle(ws)
   })
@@ -258,8 +239,7 @@ function handle(ws) {
   let turn = 0
   let heardText = ''
   let saidText = ''
-  let capTimer = setTimeout(() => end(), MAX_CALL_MS)
-  let opening = false
+  let capTimer = null
   let closed = false
 
   const flushHeard = () => { const t = heardText.trim(); heardText = ''; if (t) send(ws, { type: 'transcript', text: t }) }
@@ -270,7 +250,8 @@ function handle(ws) {
     mode = msg.mode === 'entry' ? 'entry' : msg.mode === 'assistant' ? 'assistant' : msg.mode === 'maintenance' ? 'maintenance' : 'call'
     lang = langOf(msg.language) === LANGS.en ? 'en' : Object.keys(LANGS).find((k) => LANGS[k] === langOf(msg.language))
     callerPhone = String(msg.caller_phone ?? '').replace(/\D/g, '').slice(-10)
-    if (mode === 'call' && !/^[6-9]\d{9}$/.test(callerPhone)) callerPhone = '1000000001'
+    if (mode === 'call' && !/^[6-9]\d{9}$/.test(callerPhone)) callerPhone = '9845012345'
+    if (!HAS_KEY) { send(ws, { type: 'error', message: 'busy' }); end(); return }
     inRate = Number(msg.sample_rate) > 7000 && Number(msg.sample_rate) < 50000 ? Number(msg.sample_rate) : 16000
     try {
       session = await ai.live.connect({
@@ -296,7 +277,7 @@ function handle(ws) {
       console.error('gemini connect failed:', String(e?.message ?? e).slice(0, 120))
       send(ws, { type: 'error', message: 'busy' }); end(); return
     }
-
+    capTimer = setTimeout(() => { flushHeard(); flushSaid(); end() }, MAX_CALL_MS)
     send(ws, { type: 'ready' })
     turn = 1
     send(ws, { type: 'turn_start', turn })
@@ -356,7 +337,7 @@ function handle(ws) {
     if (!isBinary) {
       let msg
       try { msg = JSON.parse(data.toString()) } catch { return }
-      if (msg.type === 'start' && !opening) { opening = true; void open(msg) }
+      if (msg.type === 'start' && !session) void open(msg)
       else if (msg.type === 'stop') end()
       else if (msg.type === 'tool_result') { const f = pending.get(String(msg.id)); if (f) { pending.delete(String(msg.id)); const r = msg.result && typeof msg.result === 'object' && JSON.stringify(msg.result).length < 4000 ? msg.result : { error: 'bad result' }; f(r) } }
       else if (msg.type === 'interrupt') { /* Gemini hears the person talk over it and stops by itself */ }

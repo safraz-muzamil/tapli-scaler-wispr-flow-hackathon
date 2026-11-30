@@ -2,7 +2,7 @@ import { ArrowDown, ArrowUp } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Avatar } from '@/components/shared/Avatar'
 import { MoneyDisplay } from '@/components/shared/MoneyDisplay'
-import { formatPhone, formatPhonePretty } from '@/lib/formatPhone'
+import { formatPhone } from '@/lib/formatPhone'
 import { formatMoney } from '@/lib/formatMoney'
 import { timeAgo } from '@/lib/dates'
 import { cn } from '@/lib/utils'
@@ -44,7 +44,7 @@ export function ClientTable({ clients, sort, onSort, onOpen }: { clients: Client
                   <span className="font-brand font-semibold text-navy-900">{c.name}</span>
                 </button>
               </td>
-              <td className="px-4 py-2"><a href={`tel:+91${formatPhone(c.phone)}`} className="inline-flex min-h-[44px] items-center text-navy-800 underline-offset-4 hover:text-blue-700 hover:underline">{formatPhonePretty(c.phone)}</a></td>
+              <td className="px-4 py-2"><a href={`tel:+91${formatPhone(c.phone)}`} className="inline-flex min-h-[44px] items-center text-navy-800 underline-offset-4 hover:text-blue-700 hover:underline">{formatPhone(c.phone)}</a></td>
               <td className="hidden px-4 py-2 text-muted xl:table-cell">{c.address ?? '—'}</td>
               <td className="px-4 py-2 text-center"><CountBadge n={c.leads_count} /></td>
               <td className="px-4 py-2 text-center"><CountBadge n={c.orders_count} /></td>

@@ -1,4 +1,3 @@
-import { getToken } from '@/lib/api'
 /**
  * Live voice receptionist: the phone or browser side of the Tapli voice agent.
  * It captures the microphone, decides when the person is speaking, sends each spoken turn to the
@@ -132,7 +131,7 @@ export class VoiceAgent {
       this.micCtx.createMediaStreamSource(this.stream).connect(node)
       node.connect(silent).connect(this.micCtx.destination)
 
-      const ws = new WebSocket(voiceSocketUrl(this.address), ['tapli', getToken() ?? 'unauthenticated'])
+      const ws = new WebSocket(voiceSocketUrl(this.address))
       ws.binaryType = 'arraybuffer'
       this.ws = ws
       await new Promise<void>((resolve, reject) => {

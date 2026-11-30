@@ -2,7 +2,7 @@
 // It follows the same rules as tapli's own visitor counting: not when the browser says "Do Not Track", not when the visitor
 // pressed "Turn tracking off", not inside the Phone view, never on the owner portal, and never on a customer's private link
 // (/b, /q, /o), because those addresses carry secrets. No advertising features, and the address is anonymised.
-const ID = ((import.meta.env.VITE_ANALYTICS_ENABLED === "true" ? import.meta.env.VITE_GA_ID : undefined) as string | undefined)?.trim()
+const ID = (import.meta.env.VITE_GA_ID as string | undefined)?.trim()
 const OFF_KEY = 'tapli.noTrack'
 
 type Gtag = (...args: unknown[]) => void

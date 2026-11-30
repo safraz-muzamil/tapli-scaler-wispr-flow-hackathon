@@ -2,3 +2,4 @@
 :root{--font-brand:'Outfit', 'Poppins', 'Noto Sans Devanagari', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --r-xs:6px;--r-sm:10px;--r-md:14px;--r-lg:22px;--r-xl:32px;--t-fast:150ms;--t-base:250ms;--t-ping:500ms;--ease:cubic-bezier(.22,1,.36,1);--wa:#25D366;--on-wa:#0B1B4D;--currency:'₹';--blue:#2547E8;--navy:#0B1B4D;--amber:#F59E0B;--white:#FFFFFF;--bg:#FFFFFF;--surface:#F5F7FC;--surface-2:#EBEEF7;--border:#DCE1EE;--text:#0B1B4D;--muted:#4F5876;--primary:#2547E8;--on-primary:#FFFFFF;--accent:#F59E0B;--on-accent:#0B1B4D;--link:#2547E8;--success:#0F7B4A;--warning:#B45309;--error:#C42B2B;--info:#2547E8;--primary-soft:#E8ECFD;--shadow:0 6px 24px rgba(11,27,77,.10);color-scheme:light}
 :root[data-font="alternate"]{--font-brand:'Poppins', 'Noto Sans Devanagari', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif}
+

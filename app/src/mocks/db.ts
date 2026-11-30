@@ -55,13 +55,13 @@ type ItemSpec = [name: string, qty: number, rupees: number]
 function buildSeed(): DB {
   const vendor: Vendor = {
     id: 'vendor-0001',
-    email: 'shop@demo.invalid',
+    email: 'raju@rajuac.in',
     is_guest: true,
     business_name: 'Raju AC Repair',
-    phone: '911000000001',
+    phone: '919845012345',
     slug: 'raju-ac-repair',
     brand_color: '#2547E8',
-    logo_url: '/favicon.svg',
+    logo_url: null,
     welcome_message: 'Namaste! AC not cooling? Book a visit in 30 seconds — we message you on WhatsApp within the hour.',
     services: [
       { name: 'AC General Service (Split)', default_rate: 89900 },
@@ -70,14 +70,14 @@ function buildSeed(): DB {
       { name: 'Gas Refill R22', default_rate: 280000 },
       { name: 'AC Installation (Split)', default_rate: 180000 },
       { name: 'AC Uninstallation', default_rate: 70000 },
-      { name: 'Demo Customer 18', default_rate: 650000 },
+      { name: 'Compressor Replacement', default_rate: 650000 },
       { name: 'PCB Repair', default_rate: 320000 },
       { name: 'Fan Motor Replacement', default_rate: 240000 },
       { name: 'Copper Piping Kit', default_rate: 60000 },
       { name: 'Annual Maintenance Contract', default_rate: 360000 },
       { name: 'Inspection / Visit Charge', default_rate: 30000 },
     ],
-    settings: { pine_labs_enabled: true, whatsapp_number: '911000000001' },
+    settings: { pine_labs_enabled: true, whatsapp_number: '919845012345' },
   }
 
   const leads: DB['leads'] = []
@@ -142,40 +142,40 @@ function buildSeed(): DB {
   }
 
   // ---------- Open pipeline ----------
-  lead({ name: 'Anita Deshmukh', phone: '911000000002', service: 'AC General Service (Split)', status: 'new', source: 'ai_call',
+  lead({ name: 'Anita Deshmukh', phone: '919845671234', service: 'AC General Service (Split)', status: 'new', source: 'ai_call',
     event_date: dayISO(1), notes: 'Bedroom split AC not cooling properly. Missed call at 2:14 PM — AI callback captured the details. Prefers morning slot.' }, hoursAgo(2))
-  lead({ name: 'Vikram Rao', phone: '911000000003', service: 'Gas Refill R32', status: 'new', source: 'ad:instagram', utm_source: 'instagram', utm_medium: 'ad', utm_campaign: 'diwali',
+  lead({ name: 'Vikram Rao', phone: '919880023456', service: 'Gas Refill R32', status: 'new', source: 'ad:instagram', utm_source: 'instagram', utm_medium: 'ad', utm_campaign: 'diwali',
     event_date: dayISO(2), notes: 'AC runs but air is warm. Came from the Instagram bio link.' }, hoursAgo(4))
-  lead({ name: 'Sunita Kulkarni', phone: '911000000004', service: 'AC Installation (Split)', status: 'new', source: 'manual',
+  lead({ name: 'Sunita Kulkarni', phone: '919822198765', service: 'AC Installation (Split)', status: 'new', source: 'manual',
     event_date: dayISO(3), notes: 'New 1.5 ton Daikin purchased. Needs installation with 3m copper piping.' }, hoursAgo(5))
-  lead({ name: 'Mohan Das', phone: '911000000005', service: 'Compressor Replacement', status: 'follow_up', source: 'manual', follow_up_date: dayISO(0),
+  lead({ name: 'Mohan Das', phone: '919740012987', service: 'Compressor Replacement', status: 'follow_up', source: 'manual', follow_up_date: dayISO(0),
     notes: 'Quote discussed on call, wants to check with his landlord first.' }, daysAgo(3))
-  lead({ name: 'Farhan Sheikh', phone: '911000000006', service: 'AC Deep Jet Wash', status: 'follow_up', source: 'ai_call', follow_up_date: dayISO(1),
+  lead({ name: 'Farhan Sheikh', phone: '919892233445', service: 'AC Deep Jet Wash', status: 'follow_up', source: 'ai_call', follow_up_date: dayISO(1),
     notes: 'Asked to call back after Friday prayers.' }, daysAgo(2))
-  lead({ name: 'Kiran Bhatt', phone: '911000000020', service: 'PCB Repair', status: 'follow_up', source: 'ad:facebook', utm_source: 'facebook', follow_up_date: dayISO(-1),
+  lead({ name: 'Kiran Bhatt', phone: '919833311009', service: 'PCB Repair', status: 'follow_up', source: 'ad:facebook', utm_source: 'facebook', follow_up_date: dayISO(-1),
     notes: 'Outdoor unit PCB blinking error E6.' }, daysAgo(4))
 
-  const priya = lead({ name: 'Priya Nair', phone: '911000000007', service: 'AC Deep Jet Wash', status: 'quoted', source: 'booknow', event_date: dayISO(4),
+  const priya = lead({ name: 'Priya Nair', phone: '919901122334', service: 'AC Deep Jet Wash', status: 'quoted', source: 'booknow', event_date: dayISO(4),
     notes: '3 split ACs in a 3BHK. Wants all serviced on the same day.' }, daysAgo(2))
   quote(priya, [['AC Deep Jet Wash', 3, 1499], ['AC General Service (Split)', 3, 899]], { discount: { type: 'flat', value: 29700 }, createdAt: daysAgo(2, 15) })
-  const harish = lead({ name: 'Harish Gupta', phone: '911000000021', service: 'Gas Refill R22', status: 'quoted', source: 'ad:facebook', utm_source: 'facebook', event_date: dayISO(2),
+  const harish = lead({ name: 'Harish Gupta', phone: '919811177889', service: 'Gas Refill R22', status: 'quoted', source: 'ad:facebook', utm_source: 'facebook', event_date: dayISO(2),
     notes: 'Old Voltas AC, R22 gas. Wants leak check too.' }, daysAgo(3))
   quote(harish, [['Gas Refill R22', 1, 2800], ['Inspection / Visit Charge', 1, 300], ['Copper Piping Kit', 1, 400]], { createdAt: daysAgo(3, 18) })
-  const lakshmi = lead({ name: 'Lakshmi Iyer', phone: '911000000008', service: 'Annual Maintenance Contract', status: 'quoted', source: 'manual', event_date: dayISO(6),
+  const lakshmi = lead({ name: 'Lakshmi Iyer', phone: '919886677001', service: 'Annual Maintenance Contract', status: 'quoted', source: 'manual', event_date: dayISO(6),
     notes: 'AMC for 4 ACs in her boutique.' }, daysAgo(5))
   quote(lakshmi, [['Annual Maintenance Contract', 4, 3600], ['Inspection / Visit Charge', 4, 300]], { discount: { type: 'percent', value: 1000 }, createdAt: daysAgo(4, 12) })
 
-  const rohit = lead({ name: 'Rohit Malhotra', phone: '911000000009', service: 'Compressor Replacement', status: 'ready', source: 'booknow', event_date: dayISO(2),
+  const rohit = lead({ name: 'Rohit Malhotra', phone: '919810099123', service: 'Compressor Replacement', status: 'ready', source: 'booknow', event_date: dayISO(2),
     notes: 'Approved the quote on WhatsApp, waiting to confirm slot.' }, daysAgo(4))
   quote(rohit, [['Compressor Replacement', 1, 6500], ['Gas Refill R32', 1, 3500], ['Inspection / Visit Charge', 1, 400]], { status: 'accepted', createdAt: daysAgo(3, 10) })
-  const neha = lead({ name: 'Neha Bansal', phone: '911000000022', service: 'AC General Service (Split)', status: 'ready', source: 'ai_call', event_date: dayISO(1) }, daysAgo(2))
+  const neha = lead({ name: 'Neha Bansal', phone: '919899900112', service: 'AC General Service (Split)', status: 'ready', source: 'ai_call', event_date: dayISO(1) }, daysAgo(2))
   quote(neha, [['AC General Service (Split)', 2, 899], ['Fan Motor Replacement', 1, 2400], ['Inspection / Visit Charge', 1, 100]], { status: 'accepted', createdAt: daysAgo(1, 16) })
 
-  const deepak = lead({ name: 'Deepak Tiwari', phone: '911000000010', service: 'PCB Repair', status: 'lost', source: 'manual', notes: 'Went with another vendor — found it ₹1,500 cheaper.' }, daysAgo(9))
+  const deepak = lead({ name: 'Deepak Tiwari', phone: '919822277665', service: 'PCB Repair', status: 'lost', source: 'manual', notes: 'Went with another vendor — found it ₹1,500 cheaper.' }, daysAgo(9))
   quote(deepak, [['PCB Repair', 1, 3200], ['Inspection / Visit Charge', 1, 300]], { createdAt: daysAgo(8) })
-  lead({ name: 'Imran Qureshi', phone: '911000000023', service: 'AC Installation (Split)', status: 'lost', source: 'ad:google', utm_source: 'google', notes: 'Not reachable after 3 attempts.' }, daysAgo(12))
-  lead({ name: 'Kavita Menon', phone: '911000000011', service: null, status: 'draft', source: 'manual', notes: 'Saved from a call — service details to confirm.' }, daysAgo(1))
-  lead({ name: 'Suresh Patil', phone: '911000000024', service: 'AC Uninstallation', status: 'draft', source: 'manual' }, daysAgo(1, 9))
+  lead({ name: 'Imran Qureshi', phone: '919870055443', service: 'AC Installation (Split)', status: 'lost', source: 'ad:google', utm_source: 'google', notes: 'Not reachable after 3 attempts.' }, daysAgo(12))
+  lead({ name: 'Kavita Menon', phone: '919845500987', service: null, status: 'draft', source: 'manual', notes: 'Saved from a call — service details to confirm.' }, daysAgo(1))
+  lead({ name: 'Suresh Patil', phone: '919823388776', service: 'AC Uninstallation', status: 'draft', source: 'manual' }, daysAgo(1, 9))
 
   // ---------- Converted leads → orders ----------
   type OrderSpec = {
@@ -202,7 +202,7 @@ function buildSeed(): DB {
       const pay: Payment = {
         id: next('pay'), order_id: o.id, amount: p.rupees * 100, method: p.method, status: p.status ?? 'paid',
         pine_link_id: p.method === 'pine_labs' ? `plink_${rnd(8)}` : null,
-        pine_link_url: p.method === 'pine_labs' ? `/checkout/pl/${rnd(8)}` : null,
+        pine_link_url: p.method === 'pine_labs' ? `https://pay.tapli.app/pl/${rnd(8)}` : null,
         reference: p.method === 'upi' ? `UTR${Math.floor(Math.random() * 9e11 + 1e11)}` : null,
         date: daysAgo(p.age, 14, 30), created_at: daysAgo(p.age, 14, 30),
       }
@@ -216,31 +216,31 @@ function buildSeed(): DB {
     }
   }
 
-  mk({ name: 'Rajesh Khanna', phone: '911000000012', service: 'Compressor Replacement', source: 'manual', leadAge: 16, orderAge: 14, status: 'partly_paid', nextPay: -3, event: -12,
+  mk({ name: 'Rajesh Khanna', phone: '919820011122', service: 'Compressor Replacement', source: 'manual', leadAge: 16, orderAge: 14, status: 'partly_paid', nextPay: -3, event: -12,
     items: [['Compressor Replacement', 1, 6500], ['Gas Refill R32', 1, 3500]],
     pays: [{ rupees: 5000, method: 'upi', age: 14 }], exps: [{ d: 'Compressor (Copeland 1.5T)', r: 4200, age: 11 }, { d: 'Helper wages', r: 500, age: 11 }] })
-  mk({ name: 'Meera Joshi', phone: '911000000013', service: 'AC Installation (Split)', source: 'booknow', leadAge: 12, orderAge: 10, status: 'paid', nextPay: null, event: -6,
+  mk({ name: 'Meera Joshi', phone: '919890033344', service: 'AC Installation (Split)', source: 'booknow', leadAge: 12, orderAge: 10, status: 'paid', nextPay: null, event: -6,
     items: [['AC Installation (Split)', 2, 1800], ['Copper Piping Kit', 2, 600]],
     pays: [{ rupees: 4800, method: 'cash', age: 5 }], exps: [{ d: 'Copper pipes & insulation', r: 700, age: 6 }] })
-  mk({ name: 'Sanjay Verma', phone: '911000000014', service: 'Annual Maintenance Contract', source: 'ai_call', leadAge: 15, orderAge: 12, status: 'partly_paid', nextPay: 4,
+  mk({ name: 'Sanjay Verma', phone: '919811155566', service: 'Annual Maintenance Contract', source: 'ai_call', leadAge: 15, orderAge: 12, status: 'partly_paid', nextPay: 4,
     items: [['Annual Maintenance Contract', 1, 3600], ['AC General Service (Split)', 3, 899]], discount: { type: 'flat', value: 29700 },
     pays: [{ rupees: 2000, method: 'upi', age: 12 }], exps: [] })
-  mk({ name: 'Pooja Reddy', phone: '911000000015', service: 'AC Deep Jet Wash', source: 'ad:instagram', utm: 'instagram', leadAge: 4, orderAge: 1, status: 'advance_pending', nextPay: 0, event: 2,
+  mk({ name: 'Pooja Reddy', phone: '919900177788', service: 'AC Deep Jet Wash', source: 'ad:instagram', utm: 'instagram', leadAge: 4, orderAge: 1, status: 'advance_pending', nextPay: 0, event: 2,
     items: [['AC Deep Jet Wash', 2, 1499], ['AC General Service (Split)', 1, 899]], pays: [], exps: [] })
-  mk({ name: 'Arvind Nambiar', phone: '911000000016', service: 'PCB Repair', source: 'booknow', leadAge: 28, orderAge: 24, status: 'completed', nextPay: null, event: -20,
+  mk({ name: 'Arvind Nambiar', phone: '919741188899', service: 'PCB Repair', source: 'booknow', leadAge: 28, orderAge: 24, status: 'completed', nextPay: null, event: -20,
     items: [['PCB Repair', 1, 3200], ['Fan Motor Replacement', 1, 2400]],
     pays: [{ rupees: 5600, method: 'card', age: 20 }], exps: [{ d: 'PCB board + fan motor parts', r: 3100, age: 21 }] })
-  mk({ name: 'Tasneem Ali', phone: '911000000025', service: 'AC Installation (Split)', source: 'manual', leadAge: 3, orderAge: 0, status: 'new', nextPay: 7, event: 5,
+  mk({ name: 'Tasneem Ali', phone: '919833322211', service: 'AC Installation (Split)', source: 'manual', leadAge: 3, orderAge: 0, status: 'new', nextPay: 7, event: 5,
     items: [['AC Installation (Split)', 1, 1800], ['AC Uninstallation', 1, 700]], pays: [], exps: [] })
-  mk({ name: 'Gopal Krishnan', phone: '911000000017', service: 'Gas Refill R22', source: 'ad:google', utm: 'google', leadAge: 6, orderAge: 3, status: 'partly_paid', nextPay: 1, event: -1,
+  mk({ name: 'Gopal Krishnan', phone: '919886644455', service: 'Gas Refill R22', source: 'ad:google', utm: 'google', leadAge: 6, orderAge: 3, status: 'partly_paid', nextPay: 1, event: -1,
     items: [['Gas Refill R22', 2, 2800]], discount: { type: 'percent', value: 1000 },
     pays: [{ rupees: 2500, method: 'cash', age: 2 }, { rupees: 2540, method: 'pine_labs', age: 0, status: 'pending' }], exps: [{ d: 'R22 gas cylinder (refill share)', r: 3200, age: 2 }] })
-  mk({ name: 'Divya Shah', phone: '911000000018', service: 'AC General Service (Split)', source: 'ai_call', leadAge: 9, orderAge: 8, status: 'cancelled', nextPay: null,
+  mk({ name: 'Divya Shah', phone: '919867755544', service: 'AC General Service (Split)', source: 'ai_call', leadAge: 9, orderAge: 8, status: 'cancelled', nextPay: null,
     items: [['AC General Service (Split)', 4, 899], ['Inspection / Visit Charge', 1, 300]], pays: [], exps: [] })
-  mk({ name: 'Meera Joshi', phone: '911000000013', service: 'AC Deep Jet Wash', source: 'manual', leadAge: 36, orderAge: 33, status: 'partly_paid', nextPay: -10, event: -28,
+  mk({ name: 'Meera Joshi', phone: '919890033344', service: 'AC Deep Jet Wash', source: 'manual', leadAge: 36, orderAge: 33, status: 'partly_paid', nextPay: -10, event: -28,
     items: [['AC Deep Jet Wash', 3, 1499]],
     pays: [{ rupees: 1000, method: 'upi', age: 30 }], exps: [{ d: 'Chemicals & water', r: 600, age: 28 }] })
-  mk({ name: 'Rajesh Khanna', phone: '911000000012', service: 'AC General Service (Split)', source: 'manual', leadAge: 50, orderAge: 46, status: 'completed', nextPay: null, event: -40,
+  mk({ name: 'Rajesh Khanna', phone: '919820011122', service: 'AC General Service (Split)', source: 'manual', leadAge: 50, orderAge: 46, status: 'completed', nextPay: null, event: -40,
     items: [['AC General Service (Split)', 2, 899]], pays: [{ rupees: 1798, method: 'cash', age: 40 }], exps: [] })
 
   // Final status events for open pipeline leads that moved
@@ -257,11 +257,11 @@ function buildSeed(): DB {
     vendor,
     leads, quotes, orders, payments, expenses, events,
     clientMeta: {
-      '911000000012': { address: 'Indiranagar, Bengaluru', notes: 'Repeat customer. Always pays by UPI. Prefers calls after 6 PM.' },
-      '911000000013': { address: 'HSR Layout, Bengaluru', notes: 'Send reminders on WhatsApp, does not pick up calls.' },
-      '911000000014': { address: 'Koramangala, Bengaluru' },
-      '911000000015': { address: 'Whitefield, Bengaluru' },
-      '911000000016': { address: 'Jayanagar, Bengaluru' },
+      '919820011122': { address: 'Indiranagar, Bengaluru', notes: 'Repeat customer. Always pays by UPI. Prefers calls after 6 PM.' },
+      '919890033344': { address: 'HSR Layout, Bengaluru', notes: 'Send reminders on WhatsApp, does not pick up calls.' },
+      '919811155566': { address: 'Koramangala, Bengaluru' },
+      '919900177788': { address: 'Whitefield, Bengaluru' },
+      '919741188899': { address: 'Jayanagar, Bengaluru' },
     },
     funnel: { opened: 318, started: 112 },
     baseline: {

@@ -1,5 +1,4 @@
 {
-  "receptionistVoice": {"name": "Hello, this is the receptionist. What is your name?", "service": "What service do you need?", "phone": "What is your ten digit callback number?", "saved": "Thank you. I have added your request.", "failed": "I could not save your request.", "reply": "Reply by microphone"},
   "auth": {
     "signIn": "Sign In",
     "signUp": "Sign Up",
@@ -7,7 +6,7 @@
     "welcome": "Welcome back",
     "welcomeSub": "Sign in to tapli.",
     "emailOrUser": "Email or username",
-    "emailPlaceholder": "demo@contact.invalid",
+    "emailPlaceholder": "name@email.com",
     "password": "Password",
     "signingIn": "Signing in…",
     "guest": "Continue as Guest",
@@ -229,7 +228,6 @@
       "top": "tapli, back to top",
       "how": "How it works",
       "features": "What you get",
-      "film": "Watch the film",
       "cta": "Sign In / Sign Up"
     },
     "hero": {
@@ -238,7 +236,6 @@
       "title2": "tapli calls them back.",
       "text": "Your AI receptionist calls back missed callers. Ask Tapli by voice. Hindi, Tamil or English. Send the price on WhatsApp. Get paid. Callers always hear it is automated.",
       "cta": "Sign In / Sign Up",
-      "film": "Watch the 60-second film",
       "tradesTitle": "For people who work with their hands"
     },
     "trade": {
@@ -830,7 +827,7 @@
         "s1": "Hello, this is the receptionist. You called a little while ago. How can I help?",
         "s2": "Hi, my AC is not cooling. I need a service.",
         "s3": "Sure. Your name and number?",
-        "s4": "Ravi Kumar. 1000000001.",
+        "s4": "Ravi Kumar. 9845012345.",
         "s5": "Thank you, Ravi. We will call you soon.",
         "name": "Ravi Kumar",
         "service": "AC General Service (Split)"

@@ -1,5 +1,5 @@
 // Runs once at server start, after migrations. Idempotent.
-//  1. Legacy rename: the original sample-data account legacy-admin@demo.invalid becomes the username "admin".
+//  1. Legacy rename: the original sample-data account admin@gmail.com becomes the username "admin".
 //  2. Optional: if ADMIN_PASSWORD is set (in the host's environment, never in the repo), make sure the "admin"
 //     account exists with that password and sample data. Without it, existing passwords are never touched.
 import { eq } from 'drizzle-orm'
@@ -10,7 +10,7 @@ import { hashPassword, verifyPassword } from '../lib/password'
 import { populateSampleData } from '../db/seed'
 
 export const ADMIN_USERNAME = 'admin'
-export const LEGACY_ADMIN_EMAIL = 'legacy-admin@demo.invalid'
+export const LEGACY_ADMIN_EMAIL = 'admin@gmail.com'
 
 export async function bootstrapAdmin(db: DB, log: (m: string) => void = console.log) {
   const find = async (email: string) => (await db.select().from(vendors).where(eq(vendors.email, email)))[0]
@@ -28,7 +28,7 @@ export async function bootstrapAdmin(db: DB, log: (m: string) => void = console.
   let admin = await find(ADMIN_USERNAME)
   if (!admin) {
     ;[admin] = await db.insert(vendors).values({
-      email: ADMIN_USERNAME, password_hash: await hashPassword(pw), business_name: 'Admin Workshop', phone: '911000000019', slug: 'admin-workshop',
+      email: ADMIN_USERNAME, password_hash: await hashPassword(pw), business_name: 'Admin Workshop', phone: '919000000000', slug: 'admin-workshop',
     }).returning()
     log(`Created "${ADMIN_USERNAME}" account`)
   } else if (!(await verifyPassword(pw, admin.password_hash))) {

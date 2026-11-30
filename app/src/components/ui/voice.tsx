@@ -29,7 +29,6 @@ function recognitionCtor(): RecognitionCtor | null {
 export function useSpeech(onText: (text: string) => void) {
   const { t } = useTranslation()
   const [listening, setListening] = React.useState(false)
-  const [problem, setProblem] = React.useState('')
   const ref = React.useRef<RecognitionLike | null>(null)
   const cb = React.useRef(onText)
   cb.current = onText
@@ -38,8 +37,7 @@ export function useSpeech(onText: (text: string) => void) {
   const stop = React.useCallback(() => { ref.current?.stop() }, [])
   const start = React.useCallback(() => {
     const Ctor = recognitionCtor()
-    setProblem('')
-    if (!Ctor || ref.current) return
+    if (!Ctor) return
     const rec = new Ctor()
     rec.lang = currentLocale() // en-IN, hi-IN or ta-IN: matches the language the app is showing
     rec.continuous = false
@@ -52,23 +50,18 @@ export function useSpeech(onText: (text: string) => void) {
       }
     }
     rec.onerror = (e) => {
-      if (e.error === 'aborted') return
-      const message = e.error === 'not-allowed' || e.error === 'service-not-allowed'
-        ? "Allow microphone access for localhost in Chrome’s site settings and for Google Chrome in macOS System Settings → Privacy & Security → Microphone."
-        : e.error === 'audio-capture' ? 'No microphone input was available. Check the selected input in System Settings → Sound → Input.'
-        : e.error === 'network' ? 'Chrome could not reach its speech recognition service. Check your internet connection and retry.'
-        : e.error === 'no-speech' ? t('voice.noSpeech') : t('voice.failed') + ' (' + e.error + ')'
-      setProblem(message)
-      toast.error(message)
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') toast.error(t('voice.denied'))
+      else if (e.error === 'no-speech') toast.info(t('voice.noSpeech'))
+      else if (e.error !== 'aborted') toast.error(t('voice.failed'))
       heard = true
     }
-    rec.onend = () => { setListening(false); ref.current = null; if (!heard) setProblem(t('voice.noSpeech')) }
+    rec.onend = () => { setListening(false); ref.current = null; if (!heard) toast.info(t('voice.noSpeech')) }
     ref.current = rec
-    try { rec.start(); setListening(true) } catch { ref.current = null; setListening(false); setProblem(t('voice.failed')); toast.error(t('voice.failed')) }
+    try { rec.start(); setListening(true) } catch { setListening(false) }
   }, [t])
 
   React.useEffect(() => () => ref.current?.abort(), [])
-  return { supported, listening, start, stop, problem }
+  return { supported, listening, start, stop }
 }
 
 /** Round mic button. Tap, speak, tap again (or just stop talking) to finish. */

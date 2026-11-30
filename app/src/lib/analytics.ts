@@ -158,7 +158,6 @@ const onHide = () => { flush(true); sendRecording(true) }
 let timers: number[] = []
 
 export function start() {
-  if (import.meta.env.VITE_ANALYTICS_ENABLED !== "true") return
   if (running || !BASE || typeof window === 'undefined') return
   if (inFrame() || doNotTrack() || isTrackingOff()) return
   if (window.location.pathname.startsWith('/mouadh')) return

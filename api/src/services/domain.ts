@@ -1,7 +1,7 @@
 // Shared read-models + business rules used by several routes. Output shapes match the frontend's
 // src/types/index.ts exactly (field names, money in paise, status values).
 import { and, desc, eq, inArray, isNull, sql } from 'drizzle-orm'
-import { isDemoEmail } from '../db/seed'
+import { DEMO_EMAIL } from '../db/seed'
 import { clients, events, expenses, leads, orders, payments, quotes, vendors } from '../db/schema'
 import type { Executor } from '../db/client'
 import { dateInTz, todayISO } from '../lib/dates'
@@ -20,7 +20,7 @@ export const vendorView = (v: VendorRow) => ({
   brand_color: v.brand_color ?? '#2547E8', logo_url: v.logo_url, welcome_message: v.welcome_message,
   services: v.services ?? [], settings: v.settings ?? {},
   /** the shared "Continue as Guest" workspace */
-  is_guest: isDemoEmail(v.email),
+  is_guest: v.email === DEMO_EMAIL,
 })
 
 // ---------------------------------------------------------------- events

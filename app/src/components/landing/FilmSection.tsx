@@ -12,6 +12,13 @@ export function FilmSection() {
           <SectionHeading invert eyebrow={t('landing.film.eyebrow')} titleId="film-h" title={t('landing.film.title')}>{t('landing.film.sub')}</SectionHeading>
         </Reveal>
         <Reveal delay={120} className="mt-6 sm:mt-12">
+          <div className="overflow-hidden rounded-lg bg-black shadow-lg ring-1 ring-white/10">
+            <video controls playsInline preload="none" poster="/video/tapli-intro-poster.jpg" aria-label={t('landing.film.label')} className="aspect-video h-auto w-full bg-navy-900">
+              <source src="/video/tapli-intro.mp4" type="video/mp4" />
+              {t('landing.film.fallback')} <a href="/video/tapli-intro.mp4" className="underline">{t('landing.film.download')}</a>
+            </video>
+          </div>
+          <p className="mt-3 text-center text-base text-blue-100">{t('landing.film.oldNote')}</p>
           <details className="group mt-5 rounded-md bg-white/5 text-blue-50 ring-1 ring-white/10">
             <summary className="flex min-h-[56px] cursor-pointer list-none items-center justify-between gap-3 px-5 py-3 text-lg font-medium marker:hidden">
               {t('landing.film.voiceover')}

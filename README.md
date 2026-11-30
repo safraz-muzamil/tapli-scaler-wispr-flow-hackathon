@@ -1,40 +1,68 @@
 # Tapli
 
-**Scaler × Wispr Flow — Build for Bharat** · Livelihoods and small business
+**Scaler × Wispr Flow: Build for Bharat** · Livelihoods and small business
 
-Plumbers, electricians, AC technicians, mechanics, and other service businesses often take customer details while working away from a desk. Tapli gives them a voice entry point into a CRM for leads, customers, quotes, and orders.
+Tapli is a voice-first back office for people who work with their hands: AC technicians, electricians, plumbers, mechanics and small crews. It takes a job from a missed call to a collected payment, and brings the customer back when the work is due again.
 
-## Run the judge demo
+## Live demo
 
-Install Docker with Compose and run from this directory:
+**https://tapli-web-589728873754.asia-south1.run.app/**
+
+Open it and choose **Continue as Guest**. Use Chrome and allow the microphone for the voice features. The hosted demo shares one Gemini API key, which has usage limits. If a live call cannot start, **Simulate a missed call** and **Tapli calls** play a short sample call. To use your own limit, run it yourself as below.
+
+## What it does
+
+- **AI Receptionist:** rings back a missed caller, talks in English, Hindi or Tamil, and saves the customer. In the demo you play the caller in your browser. No telephone call is placed.
+- **Ask Tapli:** say "Show me Anita's order" to open it, or add a walk-in by voice. It asks for the phone number if you leave it out.
+- **Old Customers:** job history, repeat-service reminders, and **Tapli calls**, which books the next service.
+- **The rest of the job:** new customers, prices on WhatsApp, orders, payments, costs and profit, in three languages.
+
+## Run it with Docker, using your own Gemini key
+
+You need [Docker Desktop](https://www.docker.com/products/docker-desktop/) and a Gemini API key from [Google AI Studio](https://aistudio.google.com/apikey).
 
 ```sh
-docker compose up
+git clone -b hackathon https://github.com/safraz-muzamil/tapli-scaler-wispr-flow-hackathon.git
+cd tapli-scaler-wispr-flow-hackathon
+cp .env.example .env
 ```
 
-Open **http://localhost:8080** and choose **Continue as Guest**. Docker needs registry and npm access on the first build unless dependencies are cached. No environment file, external account, or API key is needed for the default stack.
+Open `.env`, put your key after `GEMINI_API_KEY=`, then run:
 
-Nginx serves the React application and sends same-origin API requests to Hono. Hono migrates a persistent PGlite database, creates a private signing key and seeds an isolated synthetic workspace on guest entry. `docker compose down` retains the named volume. Adding `-v` deletes local demo data.
+```sh
+docker compose up --build
+```
 
-## Hosted guest demo
+Open **http://localhost:8080** and choose **Continue as Guest**.
 
-The hosted edition runs the web image with the browser demo database. Each browser gets the original seeded CRM scenarios and saves changes to its own local storage. Clearing site data resets the demo. The receptionist speaks through browser synthesis and waits for microphone replies about name, service, and callback number. It records the request in the demo CRM. No telephone call is placed.
+- **No key?** Everything except live voice works, and the call screens play a sample call.
+- **Your key stays private.** `.env` is ignored by Git. Only the voice server reads the key, at run time. It is never built into the web app or an image.
+- **Port already in use?** Change `WEB_PORT`, `API_PORT` or `VOICE_PORT` in `.env`, then run the command again.
+- **Demo data** lives inside the container and starts fresh when the container is recreated.
+- **Stop:** `docker compose down`.
 
-## Capture a lead by voice
+## How it works
 
-1. Use a desktop Chrome browser with a microphone. Open **Ask Tapli**, then **Start microphone**.
-2. Allow microphone access. Say “Name Asha Demo, phone one zero zero zero zero zero zero zero zero eight, service AC repair.”
-3. Review the transcript and editable name, number, and service. Select **Confirm lead**.
-4. Tapli saves through the local API, opens the leads view, and plays browser speech confirmation when synthesis is available.
+| Part | What it is |
+| --- | --- |
+| [`app/`](app) | React 18, Vite, TypeScript, Tailwind. English, Hindi and Tamil. |
+| [`api/`](api) | Node 22, Hono, Drizzle ORM. PostgreSQL, or an embedded database for the demo. |
+| [`voice-server/`](voice-server) | A WebSocket bridge to the Gemini Live API. It checks tool calls before anything is saved, limits each address, and caps each call at 3 minutes. |
 
-Use localhost or HTTPS for microphone access. Browser speech recognition may use the browser provider's network service and may require internet. The English, Hindi, and Tamil app locales remain available. Recognition and installed voice quality vary by browser and locale. The text fields are an accessibility fallback. Use synthetic data when testing, particularly when browser speech is processed by a provider.
+Ask Tapli searches run in the signed-in browser, so the voice server never reads your customer list. Through Ask Tapli, adding a walk-in is the only change it can make to your records. Live voice sends speech to Google's Gemini API, so test with made-up names and numbers.
 
-## Integrations
+## Tests
 
-The standard demo has no live payment processing, outbound calls, provider callbacks, analytics, or replay. Checkout and sample telephone call records are simulated. Live Gemini voice requires an authorized Tapli account, server-side Gemini key, allowed browser origin, and relay API URL. The optional relay is outside the default startup. Use the service environment examples to configure an isolated enhanced deployment and set the web build's public relay URL. For an isolated local live demo, set a strong runtime `DEMO_VOICE_ADMIN_PASSWORD`, set `VOICE_ALLOWED_EMAILS=admin` and `VITE_VOICE_URL=ws://localhost:8081`, supply the Gemini key securely in the shell environment, then start with `docker compose --profile live up --build`. Sign in as `admin` for live voice. A paid key alone grants no access. Additional provider availability and usage charges depend on the provider account.
+With Node 22 or newer, from the project folder:
 
-Never place keys in Vite variables. Keep enhanced credentials in server runtime configuration or Secret Manager. See [deployment](DEPLOYMENT.md) for the isolated Cloud Run design.
+```sh
+(cd api && npm ci && JWT_SECRET=any-long-test-only-string npm test)
+(cd voice-server && npm install && npm test)
+(cd app && npm ci && npm run build && npm run i18n:check)
+```
 
-## Troubleshooting
+One API test about the missed-call callback expects daytime in India, so it can fail when run at night.
 
-If startup fails, inspect `docker compose ps` and `docker compose logs api web`. If port 8080 is occupied, free the port or update the published port and app origin together. If the microphone fails, check browser permissions, OS audio input, locale, and connectivity. Try text entry for ordinary CRM use and use a supported browser for the voice test.
+## Not included here
+
+The demo shop photo, the product film, pitch decks, brand source files and the Android project are left out of this public copy.

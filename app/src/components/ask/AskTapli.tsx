@@ -1,5 +1,3 @@
-import { useSpeech } from '@/components/ui/voice'
-import { speak } from '@/lib/speak'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Mic, Square } from 'lucide-react'
@@ -39,23 +37,6 @@ export function AskTapli() {
   const [busy, setBusy] = useState<'finding' | 'saving' | 'done' | null>(null)
   const [lines, setLines] = useState<VoiceLine[]>([])
   const [error, setError] = useState<VoiceErrorKind | null>(null)
-  const [transcript, setTranscript] = useState('')
-  const [draft, setDraft] = useState({ name: '', phone: '', service: '' })
-  const [saveError, setSaveError] = useState('')
-  const [keyless, setKeyless] = useState(!VOICE_ADDRESS)
-  const savingLead = useRef(false)
-  const parseTranscript = (text: string) => {
-    setTranscript(text)
-    const digitWords = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine']
-    const normalized = text.replace(/\b(zero|one|two|three|four|five|six|seven|eight|nine)\b/gi,
-      (word) => String(digitWords.indexOf(word.toLowerCase())))
-    const name = text.match(/(?:name|नाम|பெயர்)\s*[:：]?\s+(.+?)(?=\s*[,;.]|\s+(?:phone|mobile|service|needs|फ़ोन|सेवा|தொலைபேசி|சேவை)\b|$)/iu)?.[1]
-    const phone = normalized.match(/(?:\+91[ -]?)?(?:[0-9][ -]?){10}/)?.[0]
-    const service = text.match(/(?:service|needs|सेवा|சேவை)\s*[:：]?\s+([^,;.]+)/iu)?.[1]
-      ?? vendor?.services?.find((item) => text.toLowerCase().includes(item.name.toLowerCase()))?.name
-    setDraft({ name: name?.trim() ?? '', phone: phone?.replace(/\D/g, '') ?? '', service: service?.trim() ?? '' })
-  }
-  const speech = useSpeech(parseTranscript)
   const agent = useRef<VoiceAgent | null>(null)
   const doneTimer = useRef(0)
   const linesRef = useRef<VoiceLine[]>([])
@@ -137,7 +118,7 @@ export function AskTapli() {
 
   const begin = () => {
     stop(); setLines([]); setError(null)
-    if (!VOICE_ADDRESS) return
+    if (!VOICE_ADDRESS) { setError('connect'); return }
     agent.current = new VoiceAgent(VOICE_ADDRESS, {
       onState: setState,
       onLines: setLines,
@@ -155,7 +136,7 @@ export function AskTapli() {
     return () => window.removeEventListener(ASK_TAPLI_OPEN, on)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
-  const closeSheet = () => { stop(); speech.stop(); setOpen(false) }
+  const closeSheet = () => { stop(); setOpen(false) }
 
   const status: Status = busy ?? (state === 'connecting' ? 'connecting' : state === 'thinking' ? 'thinking' : state === 'speaking' ? 'speaking' : 'listening')
   const listening = open && state !== 'idle' && !busy
@@ -175,48 +156,20 @@ export function AskTapli() {
             <div className="min-w-0 flex-1">
               <p className="font-brand text-md font-semibold text-navy-900">{t('askTapli.title')}</p>
               <p role="status" className="flex items-center gap-2 text-base text-muted">
-                {keyless ? (speech.listening ? t('askTapli.status.listening') : 'Dictate a lead') : error ? '' : t(`askTapli.status.${status}`)}
+                {error ? '' : t(`askTapli.status.${status}`)}
                 {!error && working && <ThinkingDots />}
               </p>
             </div>
             <Button variant="secondary" onClick={closeSheet}><Square className="h-5 w-5" aria-hidden="true" /> {t('askTapli.stop')}</Button>
           </div>
-          {!keyless && <Button variant="secondary" onClick={() => { stop(); setKeyless(true) }}>Use browser dictation</Button>}
-          {keyless && <form className="mt-3 grid gap-2" onSubmit={async (event) => {
-            event.preventDefault()
-            if (savingLead.current) return
-            savingLead.current = true
-            setSaveError('')
-            try {
-              const result = await saveWalkIn({ ...draft, notes: transcript })
-              if ('error' in result) { setSaveError('Lead could not be saved. Check the phone number and try again.'); return }
-              speak(t('askTapli.leadSaved', { defaultValue: 'Lead saved' }))
-              setDraft({ name: '', phone: '', service: '' })
-              setTranscript('')
-              setOpen(false)
-            } finally { savingLead.current = false }
-          }}>
-            {!VOICE_ADDRESS && <p className="text-base text-muted">Gemini Live: Key not set</p>}
-            <Button type="button" disabled={!speech.supported} onClick={speech.listening ? speech.stop : speech.start}>
-              {speech.listening ? 'Stop listening' : 'Start microphone'}
-            </Button>
-            {speech.problem && <p role="alert">{speech.problem}</p>}
-            {!speech.supported && <p role="status">Open http://localhost:8080 in desktop Google Chrome to use the microphone. This browser does not provide speech recognition.</p>}
-            <label>Transcript<textarea className="block w-full rounded border p-2" value={transcript} onChange={(e) => parseTranscript(e.target.value)} /></label>
-            {(['name', 'phone', 'service'] as const).map((field) =>
-              <label key={field}>{field}<input className="block w-full rounded border p-2" type={field === 'phone' ? 'tel' : 'text'} required
-                value={draft[field]} onChange={(e) => setDraft({ ...draft, [field]: e.target.value })} /></label>)}
-            {saveError && <p role="alert">{saveError}</p>}
-            <Button disabled={busy === 'saving'} type="submit">Confirm lead</Button>
-          </form>}
-          {!keyless && error && <p role="alert" className="mt-2 text-md font-medium text-error">{error === 'mic' ? t('askTapli.micBlocked') : t(`autovoice.live.err.${error === 'server' ? 'connect' : error}`)}</p>}
-          {!keyless && (lines.length > 0 ? (
+          {error && <p role="alert" className="mt-2 text-md font-medium text-error">{error === 'mic' ? t('askTapli.micBlocked') : t(`autovoice.live.err.${error === 'server' ? 'connect' : error}`)}</p>}
+          {lines.length > 0 ? (
             <ul className="mt-3 flex max-h-28 flex-col gap-1.5 overflow-y-auto" aria-label={t('askTapli.title')}>
               {lines.slice(-4).map((l) => (
                 <li key={l.id} className={cn('max-w-[90%] rounded-xl px-3 py-1.5 text-base text-navy-900', l.who === 'user' ? 'self-end bg-blue-50' : 'self-start bg-surface-2')}>{l.text}</li>
               ))}
             </ul>
-          ) : !error && <p className="mt-3 text-base text-muted">{t('askTapli.hint')}</p>)}
+          ) : !error && <p className="mt-3 text-base text-muted">{t('askTapli.hint')}</p>}
         </section>
       )}
     </>

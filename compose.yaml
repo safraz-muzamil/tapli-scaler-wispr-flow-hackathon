@@ -1,49 +1,49 @@
+# Runs all of Tapli on one computer:  docker compose up --build   then open http://localhost:8080
+name: tapli-gemini
 services:
   web:
     build:
       context: app
       args:
-        VITE_API_URL: /api
-        VITE_VOICE_URL: ${VITE_VOICE_URL:-}
+        VITE_API_URL: http://localhost:${API_PORT:-8787}/api
+        VITE_VOICE_URL: ws://localhost:${VOICE_PORT:-8081}
     environment:
       PORT: "8080"
-      TAPLI_API_UPSTREAM: http://api:8080
     ports:
-      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:${WEB_PORT:-8080}:8080"
     depends_on:
       api:
         condition: service_healthy
-    healthcheck:
-      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
-      interval: 5s
-      timeout: 3s
-      retries: 15
+
   api:
     build: api
     environment:
       NODE_ENV: production
-      TAPLI_DEMO: "1"
-      PORT: "8080"
-      DEMO_DATA_DIR: /data
-      APP_URL: http://localhost:8080
-      ENABLE_MOCK_ROUTES: "true"
-      DEMO_VOICE_ADMIN_PASSWORD: ${DEMO_VOICE_ADMIN_PASSWORD:-}
-      VOICE_ALLOWED_EMAILS: ${VOICE_ALLOWED_EMAILS:-}
-    volumes:
-      - demo:/data
+      PORT: "8787"
+      ALLOW_EMBEDDED_DB: "true" # throwaway demo database inside the container
+      ENABLE_GUEST_LOGIN: "true"
+      APP_URL: http://localhost:${WEB_PORT:-8080}
+      CORS_ORIGIN: http://localhost:${WEB_PORT:-8080}
+      JWT_SECRET: ${JWT_SECRET:-}
+    # no secret is stored in the repo: if you do not set one, a random one is made at start
+    command:
+      - sh
+      - -c
+      - 'if [ -z "$$JWT_SECRET" ]; then export JWT_SECRET="$$(node -e "process.stdout.write(require(\"crypto\").randomBytes(32).toString(\"hex\"))")"; fi; exec npm start'
+    ports:
+      - "127.0.0.1:${API_PORT:-8787}:8787"
     healthcheck:
-      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8787/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
       interval: 5s
       timeout: 3s
-      retries: 20
+      retries: 30
+
   voice:
-    profiles: ["live"]
     build: voice-server
     environment:
-      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
-      VOICE_AUTH_API_URL: http://api:8080
-      ALLOWED_ORIGIN: http://localhost:8080
+      PORT: "8080"
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-} # read at run time only; never built into an image or the web app
+      GEMINI_LIVE_MODEL: ${GEMINI_LIVE_MODEL:-gemini-3.8-live}
+      ALLOWED_ORIGIN: http://localhost:${WEB_PORT:-8080}
     ports:
-      - "127.0.0.1:8081:8080"
-volumes:
-  demo:
+      - "127.0.0.1:${VOICE_PORT:-8081}:8080"

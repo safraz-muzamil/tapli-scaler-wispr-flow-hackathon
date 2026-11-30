@@ -1,5 +1,6 @@
 // Fetch wrapper. With VITE_API_URL unset, every call is served by the in-browser mock router
 // (src/mocks/handlers.ts), which implements the same paths/bodies/responses as the PRD.
+// Set VITE_API_URL=https://tapli-api.onrender.com/api to hit the real backend — no other code changes.
 import { ApiError, handleMock } from '@/mocks/handlers'
 
 export { ApiError }

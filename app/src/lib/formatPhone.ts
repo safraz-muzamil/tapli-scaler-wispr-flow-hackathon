@@ -8,7 +8,6 @@ export function formatPhone(phone: string | null | undefined): string {
 /** Pretty "98450 12345" */
 export function formatPhonePretty(phone: string | null | undefined): string {
   const d = formatPhone(phone)
-  if (/^10000000\d{2}$/.test(d)) return '••••• •' + d.slice(-4)
   return d.length === 10 ? `${d.slice(0, 5)} ${d.slice(5)}` : d
 }
 

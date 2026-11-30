@@ -8,9 +8,7 @@
     "build": "tsc --noEmit && vite build && node scripts/copy-404.mjs",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "i18n:check": "node scripts/i18n-check.mjs",
-    "build:android": "tsc --noEmit && vite build --mode android && node scripts/copy-404.mjs",
-    "android:sync": "node scripts/android-setup.mjs && cap sync android"
+    "i18n:check": "node scripts/i18n-check.mjs"
   },
   "dependencies": {
     "@radix-ui/react-alert-dialog": "^1.2.1",

@@ -20,7 +20,6 @@ export function LandingNav() {
   const links = [
     { href: '#how', label: t('landing.nav.how') },
     { href: '#features', label: t('landing.nav.features') },
-    { href: '#film', label: t('landing.nav.film') },
   ]
   return (
     <header className={cn('sticky top-0 z-40 transition-all duration-250 ease-tap', scrolled ? 'border-b border-ink-200 bg-white/90 shadow-sm backdrop-blur-md' : 'border-b border-transparent bg-white/0')}>

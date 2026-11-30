@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto'
-import { demoMode } from '../config'
 import { Hono } from 'hono'
 import { eq } from 'drizzle-orm'
 import type { DB } from '../db/client'
@@ -22,7 +20,7 @@ const slugify = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[^a-z0
 export function authRoutes(db: DB) {
   const r = new Hono<AppEnv>()
 
-  /** Accounts listed in SAMPLE_DATA_EMAILS (default contact@demo.invalid) start with sample data; everyone else starts empty. */
+  /** Accounts listed in SAMPLE_DATA_EMAILS (default admin@gmail.com) start with sample data; everyone else starts empty. */
   async function withSampleData(vendor: typeof vendors.$inferSelect) {
     if (!config.sampleDataEmails.includes(vendor.email.toLowerCase())) return vendor
     const { populated } = await populateSampleData(db, vendor)
@@ -46,7 +44,6 @@ export function authRoutes(db: DB) {
   }
 
   r.post('/signup', async (c) => {
-    if (demoMode) throw new ApiError(403, 'Use Continue as Guest in the demo', 'demo_only')
     const b = await jsonBody(c)
     const email = str(b.email).trim().toLowerCase()
     const business_name = str(b.business_name).trim()
@@ -87,21 +84,8 @@ export function authRoutes(db: DB) {
   // Everyone shares it, so it holds fake data only. Disable with ENABLE_GUEST_LOGIN=false.
   r.post('/guest', rateLimit('guest', 30), async (c) => {
     if (!config.enableGuestLogin) throw new ApiError(404, 'Guest login is turned off', 'guest_disabled')
-    const vendor = demoMode
-      ? await db.transaction(async (tx) => {
-          const { vendorId } = await seedDemo(tx as unknown as DB, { guestId: randomUUID() })
-          return (await tx.select().from(vendors).where(eq(vendors.id, vendorId)))[0]
-        })
-      : await ensureGuestVendor()
+    const vendor = await ensureGuestVendor()
     return c.json({ token: await signToken(vendor.id), vendor: vendorView(vendor) })
-  })
-
-  r.get('/voice-access', requireAuth, async (c) => {
-    const [vendor] = await db.select().from(vendors).where(eq(vendors.id, c.get('vendorId')))
-    // Public signups and guest sessions must not unlock paid Gemini access.
-    const allowed = process.env.VOICE_ALLOWED_EMAILS?.split(',').map((email) => email.trim().toLowerCase()) ?? []
-    if (!vendor || !allowed.includes(vendor.email)) throw new ApiError(403, 'Live voice access is unavailable', 'voice_access_denied')
-    return c.json({ ok: true })
   })
 
   r.get('/me', requireAuth, async (c) => {

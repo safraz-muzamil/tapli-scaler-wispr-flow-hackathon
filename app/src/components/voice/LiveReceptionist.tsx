@@ -1,5 +1,3 @@
-import { speak, ttsSupported } from '@/lib/speak'
-import { useSpeech } from '@/components/ui/voice'
 import { useEffect, useId, useRef, useState } from 'react'
 import { Headphones, PhoneIncoming, PhoneOff } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -25,16 +23,14 @@ export function LiveReceptionist() {
   const [error, setError] = useState<VoiceErrorKind | null>(null)
   const [demo, setDemo] = useState(false)
   const agent = useRef<VoiceAgent | null>(null)
-  const stopAudio = useRef<() => void>(() => {})
-  const active = useRef(false)
-  const turn = useRef(0)
-  const answers = useRef({ name: '', service: '', phone: '' })
+  const timers = useRef<number[]>([])
   const saved = useRef(false)
   const logEnd = useRef<HTMLLIElement | null>(null)
   const base = useId()
   const on = state !== 'idle'
 
-  useEffect(() => () => { active.current = false; agent.current?.stop(); stopAudio.current() }, [])
+  const clearTimers = () => { timers.current.forEach((x) => window.clearTimeout(x)); timers.current = [] }
+  useEffect(() => () => { agent.current?.stop(); clearTimers() }, [])
   useEffect(() => { logEnd.current?.scrollIntoView({ block: 'nearest' }) }, [lines])
 
   const refresh = () => { for (const k of ['leads', 'voice-stats', 'stats', 'tasks']) void qc.invalidateQueries({ queryKey: [k] }) }
@@ -46,59 +42,32 @@ export function LiveReceptionist() {
       await api.post('/voice/simulated', { name: lead.name, phone: lead.phone, service: lead.service ?? null, notes: lead.notes ?? null, seconds: 45 })
       toast.success(t('autovoice.live.added'))
       refresh()
-      return true
-    } catch { saved.current = false; toast.error(t('voice.failed')); return false }
+    } catch { /* the call itself worked; the list refreshes next visit */ }
   }
 
-  const append = (who: VoiceLine['who'], text: string) =>
-    setLines(previous => [...previous, { id: previous.length + 1, who, text }])
-
-  const ask = (key: string, finished = false) => {
-    const text = t('receptionistVoice.' + key)
-    append('agent', text)
-    setState('speaking')
-    stopAudio.current = speak(text, { onEnd: () => {
-      if (!active.current) return
-      if (finished) active.current = false
-      setState(finished ? 'idle' : 'listening')
-    } })
-  }
-
-  const speech = useSpeech(async text => {
-    if (!active.current || turn.current >= 3) return
-    append('user', text)
-    if (turn.current === 0) {
-      answers.current.name = text.trim()
-      turn.current = 1
-      ask('service')
-    } else if (turn.current === 1) {
-      answers.current.service = text.trim()
-      turn.current = 2
-      ask('phone')
-    } else {
-      const words = ['zero','one','two','three','four','five','six','seven','eight','nine']
-      const phone = text.toLowerCase().replace(/\b(zero|one|two|three|four|five|six|seven|eight|nine)\b/g, w => String(words.indexOf(w))).replace(/\D/g, '').replace(/^91(?=\d{10}$)/, '')
-      if (phone.length !== 10) { ask('phone'); return }
-      answers.current.phone = phone
-      turn.current = 3
-      setState('thinking')
-      const ok = await addCustomer({ ...answers.current })
-      if (active.current) ask(ok ? 'saved' : 'failed', true)
+  /** The sample call: the same steps a real call has, played from a short script. */
+  const playSample = () => {
+    setDemo(true); setError(null); setLines([]); setState('connecting')
+    const say = (who: VoiceLine['who'], key: string, at: number, st: VoiceState) => {
+      timers.current.push(window.setTimeout(() => {
+        setState(st)
+        setLines((l) => [...l, { id: l.length + 1, who, text: t(`autovoice.live.script.${key}`) }])
+      }, at))
     }
-  })
-  const startBrowserCall = () => {
-    if (!speech.supported || !ttsSupported()) { setError('browser'); setState('idle'); return }
-    setDemo(true); setError(null); setLines([])
-    active.current = true; turn.current = 0
-    answers.current = { name: '', service: '', phone: '' }
-    ask('name')
+    say('agent', 's1', 1800, 'speaking'); say('user', 's2', 4600, 'hearing'); say('agent', 's3', 6600, 'speaking')
+    say('user', 's4', 9200, 'hearing'); say('agent', 's5', 11200, 'speaking')
+    timers.current.push(window.setTimeout(() => {
+      void addCustomer({ name: t('autovoice.live.script.name'), phone: '9845012345', service: t('autovoice.live.script.service') })
+    }, 12400))
+    timers.current.push(window.setTimeout(() => setState('idle'), 14000))
   }
-  const hangUp = () => { active.current = false; stopAudio.current(); speech.stop(); agent.current?.stop(); agent.current = null; setState('idle') }
+
+  const hangUp = () => { agent.current?.stop(); agent.current = null; clearTimers(); setState('idle') }
 
   const start = () => {
     saved.current = false
     setLines([]); setError(null); setDemo(false)
-    if (!VOICE_ADDRESS) { startBrowserCall(); return }
+    if (!VOICE_ADDRESS) { playSample(); return }
     let heard = false
     agent.current = new VoiceAgent(VOICE_ADDRESS, {
       onState: setState,
@@ -107,7 +76,7 @@ export function LiveReceptionist() {
       onError: (kind) => {
         if (!kind) { setError(null); return }
         // no microphone, no permission or a busy server: say so. If the server cannot be reached, play the sample call instead.
-        if ((kind === 'connect' || kind === 'server' || kind === 'busy' || kind === 'closed') && !heard) { agent.current = null; startBrowserCall(); return }
+        if ((kind === 'connect' || kind === 'server' || kind === 'busy' || kind === 'closed') && !heard) { agent.current = null; playSample(); return }
         setError(kind)
       },
     })
@@ -166,10 +135,7 @@ export function LiveReceptionist() {
           <li ref={logEnd} aria-hidden="true" />
         </ul>
       )}
-      {demo && on && <div className="mt-3 text-center">
-        <Button disabled={state !== 'listening' || speech.listening} onClick={speech.start}>{t('receptionistVoice.reply')}</Button>
-        {speech.problem && <p role="alert">{speech.problem}</p>}
-      </div>}
+      {demo && lines.length > 0 && <p className="mt-3 text-center text-base text-muted">{t('autovoice.live.demoNote')}</p>}
     </section>
   )
 }

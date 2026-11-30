@@ -45,7 +45,7 @@ export function FinalCta() {
 export function LandingFooter() {
   const { t } = useTranslation()
   const [off, setOff] = useState(isTrackingOff())
-  const links = [['#how', t('landing.nav.how')], ['#features', t('landing.nav.features')], ['#film', t('landing.nav.film')]]
+  const links = [['#how', t('landing.nav.how')], ['#features', t('landing.nav.features')]]
   return (
     <footer className="bg-navy-900 py-8 text-blue-100 sm:py-12">
       <div className="mx-auto flex max-w-[1200px] flex-col gap-4 px-5 sm:px-8 md:flex-row md:items-center md:justify-between">

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ArrowRight, Play } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import { toast } from 'sonner'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
@@ -53,10 +53,6 @@ export function Hero() {
             <Button asChild size="lg" variant="secondary" className="hidden w-full sm:inline-flex sm:w-auto">
               <SignInLink>{t('landing.hero.cta')}</SignInLink>
             </Button>
-            <a href="#film" className="hidden min-h-[48px] sm:inline-flex items-center gap-2 rounded-full px-3 text-md font-medium text-blue-700 transition-colors hover:text-blue-800">
-              <span aria-hidden="true" className="flex h-10 w-10 items-center justify-center rounded-full bg-primary-soft"><Play className="h-4 w-4 fill-current" /></span>
-              {t('landing.hero.film')}
-            </a>
           </div>
           <TradesRow className="mt-6 hidden sm:mt-12 sm:block" />
         </div>

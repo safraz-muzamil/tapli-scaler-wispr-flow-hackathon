@@ -1,4 +1,3 @@
-import { demoMode } from './config'
 import { Hono } from 'hono'
 import { cors } from 'hono/cors'
 import { bodyLimit } from 'hono/body-limit'
@@ -37,8 +36,8 @@ export function createApp(db: DB) {
   api.route('/auth', authRoutes(db))
   api.route('/', publicRoutes(db)) // no auth: /public/*, /lead-machine/track
   api.route('/mouadh', superAdminRoutes(db)) // the owner's portal: its own strict login, see routes/superadmin.ts
-  if (config.analytics.enabled) api.route('/t', trackRoutes(db)) // no auth: visitor analytics (see routes/track.ts for what is and is not stored)
-  if (!demoMode) api.route('/webhooks', webhookRoutes(db)) // no JWT: each webhook verifies its own secret/signature
+  api.route('/t', trackRoutes(db)) // no auth: visitor analytics (see routes/track.ts for what is and is not stored)
+  api.route('/webhooks', webhookRoutes(db)) // no JWT: each webhook verifies its own secret/signature
 
   // Authenticated surface. Public (no-auth) routes are mounted separately so they are never gated.
   for (const prefix of ['/leads', '/orders', '/clients', '/quotes', '/stats', '/tasks', '/lead-machine/stats', '/ad-links', '/voice', '/expenses', '/mock/payments']) {

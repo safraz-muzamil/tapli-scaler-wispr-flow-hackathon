@@ -1,4 +1,4 @@
-// Pine Labs webhooks need manual enablement (email contact@demo.invalid), so polling is the primary mechanism:
+// Pine Labs webhooks need manual enablement (email pgsupport@pinelabs.com), so polling is the primary mechanism:
 // every PINE_LABS_POLL_INTERVAL_MS (15s) each pending Pine link is looked up and reconciled. The webhook route
 // calls the same reconcile function as a faster path when it is enabled.
 import { and, eq, isNotNull } from 'drizzle-orm'

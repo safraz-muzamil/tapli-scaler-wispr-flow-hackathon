@@ -378,7 +378,7 @@ export function superAdminRoutes(db: DB) {
     const leadN = await db.select({ vendor_id: leads.vendor_id, n: count() }).from(leads).groupBy(leads.vendor_id)
     const orderN = await db.select({ vendor_id: orders.vendor_id, n: count() }).from(orders).groupBy(orders.vendor_id)
     const L = new Map(leadN.map((x) => [x.vendor_id, x.n])), O = new Map(orderN.map((x) => [x.vendor_id, x.n]))
-    const real = all.filter((v) => v.email !== 'shop@demo.invalid')
+    const real = all.filter((v) => v.email !== 'raju@rajuac.in')
     const byDay = new Map<string, number>(); for (const v of real) { const k = v.created_at.toISOString().slice(0, 10); byDay.set(k, (byDay.get(k) ?? 0) + 1) }
     return c.json({
       total: real.length, new_7d: real.filter((v) => now - v.created_at.getTime() < 7 * DAY).length, new_30d: real.filter((v) => now - v.created_at.getTime() < 30 * DAY).length, with_orders: real.filter((v) => (O.get(v.id) ?? 0) > 0).length,
@@ -392,7 +392,7 @@ export function superAdminRoutes(db: DB) {
     const id = sid(c)
     const [v] = await db.select({ id: vendors.id, email: vendors.email, business_name: vendors.business_name }).from(vendors).where(eq(vendors.id, id)).limit(1)
     if (!v) throw notFound()
-    if (v.email === 'shop@demo.invalid') throw new ApiError(400, 'The shared demo shop cannot be deleted here', 'demo_protected')
+    if (v.email === 'raju@rajuac.in') throw new ApiError(400, 'The shared demo shop cannot be deleted here', 'demo_protected')
     await db.delete(vendors).where(eq(vendors.id, id))
     await audit('account_deleted', clientIp(c), v.business_name)
     return c.json({ ok: true })
